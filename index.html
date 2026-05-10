@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Листопад — книжный магазин</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lora:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --cream: #f5f0e8;
+      --ink:   #1a1208;
+      --rust:  #b5451b;
+      --gold:  #c8963e;
+      --sage:  #7a8c6e;
+      --paper: #ede7d8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: 'Lora', Georgia, serif;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      background: var(--ink);
+      padding: 1rem 2rem;
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 16px rgba(0,0,0,.4);
+    }
+    .nav-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      color: var(--gold);
+      letter-spacing: .04em;
+      text-decoration: none;
+    }
+    .nav-brand span { color: var(--rust); font-style: italic; }
+    .nav-links a {
+      color: var(--cream);
+      text-decoration: none;
+      margin-left: 2rem;
+      font-size: .95rem;
+      letter-spacing: .05em;
+      opacity: .85;
+      transition: opacity .2s, color .2s;
+    }
+    .nav-links a:hover { opacity: 1; color: var(--gold); }
+    .nav-links a.active { color: var(--gold); opacity: 1; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 92vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 6rem 8vw;
+      gap: 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 70% at 70% 50%, rgba(200,150,62,.13) 0%, transparent 70%),
+        repeating-linear-gradient(
+          45deg,
+          transparent 0, transparent 18px,
+          rgba(181,69,27,.04) 18px, rgba(181,69,27,.04) 19px
+        );
+      pointer-events: none;
+    }
+    .hero-text { position: relative; z-index: 1; }
+    .hero-eyebrow {
+      font-size: .8rem;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      color: var(--rust);
+      margin-bottom: 1.2rem;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 5vw, 4.5rem);
+      line-height: 1.1;
+      color: var(--ink);
+      margin-bottom: 1.5rem;
+    }
+    .hero-title em { color: var(--rust); font-style: italic; }
+    .hero-sub {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: #4a3f2f;
+      max-width: 480px;
+      margin-bottom: 2.5rem;
+    }
+    .btn-primary-custom {
+      background: var(--rust);
+      color: #fff;
+      border: none;
+      padding: .9rem 2.2rem;
+      font-family: 'Lora', serif;
+      font-size: 1rem;
+      letter-spacing: .06em;
+      cursor: pointer;
+      transition: background .2s, transform .15s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-primary-custom:hover { background: #8f3412; transform: translateY(-2px); color:#fff; }
+    .btn-outline-custom {
+      border: 2px solid var(--ink);
+      color: var(--ink);
+      padding: .85rem 2rem;
+      font-family: 'Lora', serif;
+      font-size: 1rem;
+      letter-spacing: .06em;
+      background: transparent;
+      text-decoration: none;
+      display: inline-block;
+      margin-left: 1rem;
+      transition: background .2s, color .2s;
+    }
+    .btn-outline-custom:hover { background: var(--ink); color: var(--cream); }
+
+    /* hero book stack illustration */
+    .hero-visual {
+      position: relative; z-index: 1;
+      display: flex; justify-content: center; align-items: flex-end;
+      height: 420px;
+    }
+    .book-stack { position: relative; width: 220px; }
+    .book {
+      position: absolute;
+      border-radius: 3px 6px 6px 3px;
+      box-shadow: 4px 6px 20px rgba(0,0,0,.25);
+    }
+    .b1 { width:160px; height:220px; background:#b5451b; bottom:0; left:30px; transform: rotate(-6deg); }
+    .b2 { width:155px; height:200px; background:#1a4a3a; bottom:10px; left:55px; transform: rotate(2deg); }
+    .b3 { width:140px; height:190px; background:#c8963e; bottom:20px; left:40px; transform: rotate(-1deg); }
+    .b4 { width:130px; height:170px; background:#2d3a5c; bottom:30px; left:50px; }
+    .book-spine {
+      position: absolute; left: 0; top: 0; bottom: 0; width: 14px;
+      background: rgba(0,0,0,.2); border-radius: 3px 0 0 3px;
+    }
+    .book-title-label {
+      position: absolute;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      color: rgba(255,255,255,.7);
+      font-family: 'Playfair Display', serif;
+      font-size: .65rem;
+      letter-spacing: .1em;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%) rotate(180deg);
+    }
+
+    /* ── SECTION TITLES ── */
+    .section-label {
+      font-size: .75rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--sage);
+      margin-bottom: .8rem;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      margin-bottom: 1rem;
+    }
+    .divider {
+      width: 60px; height: 3px;
+      background: var(--rust);
+      margin-bottom: 2.5rem;
+    }
+
+    /* ── FEATURED BOOKS ── */
+    .books-section { padding: 6rem 8vw; background: var(--paper); }
+    .book-card {
+      background: var(--cream);
+      border: 1px solid #ddd6c8;
+      padding: 0;
+      overflow: hidden;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .book-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0,0,0,.13); }
+    .book-cover {
+      height: 200px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      color: #fff;
+      letter-spacing: .05em;
+      text-align: center;
+      padding: 1rem;
+      position: relative;
+    }
+    .book-cover::after {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0; width: 10px;
+      background: rgba(0,0,0,.18);
+    }
+    .book-body { padding: 1.4rem; }
+    .book-author { font-size: .8rem; color: var(--sage); letter-spacing: .1em; text-transform: uppercase; margin-bottom: .3rem; }
+    .book-name { font-family: 'Playfair Display', serif; font-size: 1.15rem; margin-bottom: .5rem; }
+    .book-desc { font-size: .88rem; color: #5a4f3f; line-height: 1.7; margin-bottom: 1rem; }
+    .book-price { font-size: 1.1rem; font-weight: 700; color: var(--rust); }
+    .btn-cart {
+      background: var(--ink);
+      color: var(--cream);
+      border: none;
+      padding: .5rem 1.2rem;
+      font-family: 'Lora', serif;
+      font-size: .85rem;
+      cursor: pointer;
+      transition: background .2s;
+      text-decoration: none;
+      float: right;
+    }
+    .btn-cart:hover { background: var(--rust); color: #fff; }
+
+    /* ── CATEGORIES ── */
+    .categories-section { padding: 6rem 8vw; }
+    .cat-card {
+      border: 2px solid var(--ink);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: background .2s, color .2s, transform .15s;
+      text-decoration: none;
+      display: block;
+      color: var(--ink);
+    }
+    .cat-card:hover { background: var(--ink); color: var(--cream); transform: translateY(-4px); }
+    .cat-icon { font-size: 2.2rem; margin-bottom: .8rem; }
+    .cat-name { font-family: 'Playfair Display', serif; font-size: 1.15rem; }
+    .cat-count { font-size: .8rem; opacity: .6; margin-top: .3rem; }
+
+    /* ── QUOTE BANNER ── */
+    .quote-banner {
+      background: var(--ink);
+      color: var(--cream);
+      padding: 5rem 8vw;
+      text-align: center;
+    }
+    .quote-text {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.4rem, 3vw, 2.2rem);
+      font-style: italic;
+      line-height: 1.6;
+      max-width: 720px;
+      margin: 0 auto 1.2rem;
+    }
+    .quote-author { color: var(--gold); font-size: .9rem; letter-spacing: .15em; text-transform: uppercase; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #110e07;
+      color: #a89880;
+      padding: 3rem 8vw;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    .footer-brand { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--gold); }
+    footer a { color: #a89880; text-decoration: none; margin-left: 1.5rem; transition: color .2s; font-size: .9rem; }
+    footer a:hover { color: var(--gold); }
+
+    @media (max-width: 768px) {
+      .hero { grid-template-columns: 1fr; padding: 4rem 6vw; }
+      .hero-visual { display: none; }
+      .nav-links a { margin-left: 1rem; font-size: .85rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-brand">Листо<span>пад</span></a>
+  <div class="nav-links">
+    <a href="index.html" class="active">Главная</a>
+    <a href="about.html">О нас</a>
+    <a href="contact.html">Контакты</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-text">
+    <p class="hero-eyebrow">✦ Книжный магазин · Кишинёв</p>
+    <h1 class="hero-title">Каждая книга —<br><em>новый мир</em><br>внутри тебя</h1>
+    <p class="hero-sub">
+      Более 8 000 наименований на русском, румынском и английском.
+      Классика, современная проза, детская литература и редкие издания.
+    </p>
+    <a href="#books" class="btn-primary-custom">Смотреть каталог</a>
+    <a href="about.html" class="btn-outline-custom">О магазине</a>
+  </div>
+  <div class="hero-visual">
+    <div class="book-stack">
+      <div class="book b1"><div class="book-spine"></div><div class="book-title-label">Мастер и Маргарита</div></div>
+      <div class="book b2"><div class="book-spine"></div><div class="book-title-label">Война и мир</div></div>
+      <div class="book b3"><div class="book-spine"></div><div class="book-title-label">Преступление</div></div>
+      <div class="book b4"><div class="book-spine"></div><div class="book-title-label">Дюна</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED BOOKS -->
+<section class="books-section" id="books">
+  <div class="section-label">Новинки и бестселлеры</div>
+  <h2 class="section-title">Избранные книги</h2>
+  <div class="divider"></div>
+  <div class="row g-4">
+
+    <div class="col-md-6 col-lg-3">
+      <div class="book-card h-100">
+        <div class="book-cover" style="background:#b5451b;">Мастер и<br>Маргарита</div>
+        <div class="book-body">
+          <div class="book-author">Михаил Булгаков</div>
+          <div class="book-name">Мастер и Маргарита</div>
+          <div class="book-desc">Дьявол является в Москву, сея хаос и обнажая людские пороки. Роман о любви, творчестве и бессмертии.</div>
+          <div class="book-price">180 MDL <a href="#" class="btn-cart">В корзину</a></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+      <div class="book-card h-100">
+        <div class="book-cover" style="background:#2d3a5c;">Дюна</div>
+        <div class="book-body">
+          <div class="book-author">Фрэнк Герберт</div>
+          <div class="book-name">Дюна</div>
+          <div class="book-desc">Эпопея о далёком будущем, пустынной планете и мессии, который изменит галактику навсегда.</div>
+          <div class="book-price">220 MDL <a href="#" class="btn-cart">В корзину</a></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+      <div class="book-card h-100">
+        <div class="book-cover" style="background:#1a4a3a;">Сто лет<br>одиночества</div>
+        <div class="book-body">
+          <div class="book-author">Габриэль Гарсиа Маркес</div>
+          <div class="book-name">Сто лет одиночества</div>
+          <div class="book-desc">Семь поколений рода Буэндиа в магическом городе Макондо. Шедевр магического реализма.</div>
+          <div class="book-price">195 MDL <a href="#" class="btn-cart">В корзину</a></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+      <div class="book-card h-100">
+        <div class="book-cover" style="background:#c8963e;">Атлант<br>расправил плечи</div>
+        <div class="book-body">
+          <div class="book-author">Айн Рэнд</div>
+          <div class="book-name">Атлант расправил плечи</div>
+          <div class="book-desc">Масштабный роман об экономике, свободе и силе человеческого разума. Культовая книга века.</div>
+          <div class="book-price">260 MDL <a href="#" class="btn-cart">В корзину</a></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="categories-section">
+  <div class="section-label">Что вы ищете?</div>
+  <h2 class="section-title">Категории</h2>
+  <div class="divider"></div>
+  <div class="row g-3">
+    <div class="col-6 col-md-4 col-lg-2">
+      <a href="#" class="cat-card">
+        <div class="cat-icon">🏛️</div>
+        <div class="cat-name">Классика</div>
+        <div class="cat-count">412 книг</div>
+      </a>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <a href="#" class="cat-card">
+        <div class="cat-icon">🚀</div>
+        <div class="cat-name">Фантастика</div>
+        <div class="cat-count">538 книг</div>
+      </a>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <a href="#" class="cat-card">
+        <div class="cat-icon">🔍</div>
+        <div class="cat-name">Детективы</div>
+        <div class="cat-count">294 книги</div>
+      </a>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <a href="#" class="cat-card">
+        <div class="cat-icon">🧒</div>
+        <div class="cat-name">Детям</div>
+        <div class="cat-count">617 книг</div>
+      </a>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <a href="#" class="cat-card">
+        <div class="cat-icon">💼</div>
+        <div class="cat-name">Бизнес</div>
+        <div class="cat-count">183 книги</div>
+      </a>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <a href="#" class="cat-card">
+        <div class="cat-icon">🌿</div>
+        <div class="cat-name">Психология</div>
+        <div class="cat-count">229 книг</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<div class="quote-banner">
+  <p class="quote-text">«Читатель, в первую очередь, — это человек, который перестаёт спать ночью из-за книги»</p>
+  <div class="quote-author">— Николас Баэр</div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">Листопад</div>
+  <div>
+    <a href="index.html">Главная</a>
+    <a href="about.html">О нас</a>
+    <a href="contact.html">Контакты</a>
+  </div>
+  <div style="font-size:.85rem;">© 2025 Листопад. Все права защищены.</div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
